@@ -137,5 +137,13 @@ SELECT MAX(c) FROM (
 ----
 0
 
+query I
+SELECT "EventTime"
+FROM hits
+ORDER BY "EventTime" DESC
+LIMIT 1;
+----
+1373917016
+
 statement ok
 drop table hits;
