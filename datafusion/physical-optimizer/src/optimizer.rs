@@ -27,6 +27,7 @@ use crate::update_aggr_exprs::OptimizeAggregateOrder;
 use crate::hash_join_buffering::HashJoinBuffering;
 use crate::limit_pushdown_past_window::LimitPushPastWindows;
 use crate::pushdown_sort::PushdownSort;
+use crate::replace_sort_limit_1::ReplaceSortLimit1;
 use crate::window_topn::WindowTopN;
 use datafusion_common::config::ConfigOptions;
 use datafusion_physical_plan::statistics::StatisticsContext;
@@ -181,6 +182,7 @@ impl PhysicalOptimizerContext for ConfigOnlyContext<'_> {
 /// | rule (name in EXPLAIN plan)    | struct name                      | summary                                                                                       |
 /// | ------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------- |
 /// | `OutputRequirements`           | [`OutputRequirements`]           | Adds helper nodes so output requirements survive later rewrites (add mode).                   |
+/// | `replace_sort_limit_1`         | [`ReplaceSortLimit1`]            | Rewrites `ORDER BY expr LIMIT 1` into `MIN`/`MAX` when equivalent.                            |
 /// | `aggregate_statistics`         | [`AggregateStatistics`]          | Answers some aggregates from exact statistics without scanning data.                          |
 /// | `EliminateConstantJoin`        | [`EliminateConstantJoin`]        | Replaces inner joins against a single row of literals with a filter.                          |
 /// | `join_selection`               | [`JoinSelection`]                | Chooses the join implementation, build side, and partition mode.                              |
@@ -226,6 +228,11 @@ impl PhysicalOptimizer {
             // If there is a output requirement of the query, make sure that
             // this information is not lost across different rules during optimization.
             Arc::new(OutputRequirements::new_add_mode()),
+            // Rewrite ORDER BY expr LIMIT 1 into MIN/MAX before AggregateStatistics
+            // so parquet min/max statistics can still answer the aggregate, and
+            // before EnsureRequirements so a cheap LIMIT 1 on already-ordered
+            // input is left as a sort/limit rather than rewritten.
+            Arc::new(ReplaceSortLimit1::new()),
             Arc::new(AggregateStatistics::new()),
             // Runs after AggregateStatistics, which can fold a scalar subquery into a
             // row of literals, and before EnsureRequirements, so that the filter
