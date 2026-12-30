@@ -96,7 +96,6 @@ query I
 SELECT x FROM empty_nullable ORDER BY x DESC NULLS FIRST LIMIT 1;
 ----
 
-# OFFSET > 0 and LIMIT > 1 are not rewritten; results must still be correct.
 query I
 SELECT x FROM nn ORDER BY x DESC LIMIT 1 OFFSET 1;
 ----
@@ -108,7 +107,6 @@ SELECT x FROM nn ORDER BY x DESC LIMIT 2;
 9
 5
 
-# Extra projected columns and multiple sort keys are not rewritten.
 query II
 SELECT x, y FROM extra ORDER BY x DESC LIMIT 1;
 ----
@@ -119,7 +117,6 @@ SELECT x FROM extra ORDER BY x DESC, y ASC LIMIT 1;
 ----
 3
 
-# Aliases and computed expressions whose output is the sort key.
 query I
 SELECT x AS foo FROM nn ORDER BY foo DESC LIMIT 1;
 ----

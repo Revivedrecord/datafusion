@@ -59,7 +59,7 @@ const ROW_COUNT_COL: &str = "__df_order_by_limit_1_count";
 pub struct ReplaceSortLimit1 {}
 
 impl ReplaceSortLimit1 {
-    #[expect(missing_docs)]
+    /// Create a new [`ReplaceSortLimit1`]
     pub fn new() -> Self {
         Self {}
     }

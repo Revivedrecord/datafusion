@@ -338,13 +338,7 @@ SELECT MAX(c) FROM (
 
 **Question**: "What is the most recent `EventTime` in the dataset?"
 
-**Important Query Properties**: unfiltered `ORDER BY` a single `Int64` column
-(`EventTime`) `DESC` with `LIMIT 1`, projecting only that column. Today this
-is planned as `SortExec: TopK(fetch=1)`. It is the ClickBench shape of
-[#17098](https://github.com/apache/datafusion/issues/17098). A rewrite to
-`MAX("EventTime")` would apply because the projection is only the sort key;
-standard Q23-Q26 already cover `ORDER BY "EventTime" LIMIT 10` with a filter
-and `ASC`, so they do not measure this case.
+**Important Query Properties**: unfiltered `ORDER BY` a single `Int64` column (`EventTime`) `DESC` with `LIMIT 1`, projecting only that column. Standard Q23-Q26 use `LIMIT 10`, `ASC`, and a filter, so they do not cover this shape.
 
 ```sql
 SELECT "EventTime"
